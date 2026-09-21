@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LudiGrow - Protótipos Light Mode (APS)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgPage: '#F1F5F9',
+            bgApp: '#FFFFFF',
+            cardLight: '#FFFFFF',
+            borderLight: '#E2E8F0',
+            cyanPrimary: '#0284C7',
+            purplePrimary: '#7C3AED',
+            greenPrimary: '#059669',
+            textDark: '#0F172A',
+            textMuted: '#64748B'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F1F5F9;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0F172A;
+    }
+    .light-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    }
+    .light-card-accent {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+    }
+    .light-card-purple {
+      background: #FAF5FF;
+      border: 1px solid #E9D5FF;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 md:p-8">
+
+  <header class="w-full max-w-5xl mb-6 flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-200 pb-4">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="bg-sky-100 text-cyanPrimary text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">LudiGrow • Light Mode</span>
+        <span class="bg-emerald-100 text-greenPrimary text-xs font-bold px-2.5 py-1 rounded-full">Foco: ATs e Pais (Sem Telas para Crianças)</span>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-textDark mt-1">LudiGrow <span class="text-cyanPrimary">Interface Limpa</span></h1>
+      <p class="text-textMuted text-xs md:text-sm">Protótipos focados na agilidade pós-sessão e tradução familiar via IA</p>
+    </div>
+
+    <!-- Navegação de Telas Superior -->
+    <div class="flex flex-wrap gap-1.5 justify-center bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+      <button onclick="switchScreen(1)" id="btn-screen-1" class="screen-btn text-xs px-3 py-1.5 rounded-lg font-bold transition bg-cyanPrimary text-white shadow-sm">1. Login</button>
+      <button onclick="switchScreen(2)" id="btn-screen-2" class="screen-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-textMuted hover:text-textDark">2. Reg. Sessão (AT)</button>
+      <button onclick="switchScreen(3)" id="btn-screen-3" class="screen-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-textMuted hover:text-textDark">3. Feed IA (Pais)</button>
+      <button onclick="switchScreen(4)" id="btn-screen-4" class="screen-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-textMuted hover:text-textDark">4. Rotinas & Foto</button>
+      <button onclick="switchScreen(5)" id="btn-screen-5" class="screen-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-textMuted hover:text-textDark">5. Cadastro</button>
+    </div>
+  </header>
+
+  <!-- Moldura de Smartphone Mobile -->
+  <main class="relative w-[380px] h-[760px] bg-white rounded-[48px] p-4 border-[8px] border-slate-800 shadow-2xl shadow-slate-300/60 flex flex-col justify-between overflow-hidden">
+    
+    <!-- Notch do Celular -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-36 h-6 bg-slate-800 rounded-b-2xl z-50 flex items-center justify-center gap-2">
+      <div class="w-3 h-3 rounded-full bg-slate-900"></div>
+      <div class="w-2 h-2 rounded-full bg-sky-400/50"></div>
+    </div>
+
+    <!-- Barra de Status Mobile -->
+    <div class="w-full pt-2 px-6 flex justify-between items-center text-[11px] font-bold text-slate-500 z-40">
+      <span>09:41</span>
+      <div class="flex items-center gap-1.5">
+        <i class="fa-solid fa-wifi text-[10px]"></i>
+        <i class="fa-solid fa-signal text-[10px]"></i>
+        <i class="fa-solid fa-battery-full text-xs text-emerald-600"></i>
+      </div>
+    </div>
+
+    <!-- ÁREA DE CONTEÚDO DAS TELAS -->
+    <div class="flex-1 my-2 overflow-y-auto custom-scrollbar px-2 pt-2 pb-4 text-sm">
+
+      <!-- TELA 1: TELA DE LOGIN -->
+      <div id="screen-1" class="screen-content flex flex-col justify-between h-full py-2">
+        <div class="text-center pt-4">
+          <div class="w-14 h-14 bg-gradient-to-tr from-cyanPrimary to-purplePrimary rounded-2xl mx-auto flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-sky-500/20 mb-2">
+            LG
+          </div>
+          <h2 class="text-2xl font-bold text-textDark">LudiGrow</h2>
+          <p class="text-xs text-cyanPrimary font-semibold">Acompanhamento Terapêutico ABA</p>
+        </div>
+
+        <div class="light-card p-4 rounded-2xl space-y-3 my-auto">
+          <label class="block text-[11px] font-bold text-textMuted uppercase tracking-wider">Qual é o seu perfil?</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="role-at" onclick="selectRole('at')" class="p-2.5 rounded-xl border-2 border-cyanPrimary bg-sky-50 text-cyanPrimary font-bold text-xs flex flex-col items-center gap-1">
+              <i class="fa-solid fa-user-doctor text-base"></i>
+              <span>Acompanhante (AT)</span>
+            </button>
+            <button id="role-pais" onclick="selectRole('pais')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-textMuted font-bold text-xs flex flex-col items-center gap-1">
+              <i class="fa-solid fa-hands-holding-child text-base"></i>
+              <span>Pai / Responsável</span>
+            </button>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div>
+              <label class="text-[11px] text-textMuted font-semibold">E-mail</label>
+              <input type="email" value="carolina.at@ludigrow.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-textDark focus:outline-none focus:border-cyanPrimary mt-0.5">
+            </div>
+            <div>
+              <label class="text-[11px] text-textMuted font-semibold">Senha</label>
+              <input type="password" value="••••••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-textDark focus:outline-none focus:border-cyanPrimary mt-0.5">
+            </div>
+          </div>
+
+          <button onclick="switchScreen(2)" class="w-full bg-cyanPrimary hover:bg-sky-700 text-white font-extrabold py-2.5 rounded-xl text-xs transition shadow-md shadow-sky-500/20">
+            ENTRAR NO SISTEMA
+          </button>
+        </div>
+
+        <div class="text-center pb-2">
+          <p class="text-xs text-textMuted">Não tem uma conta?</p>
+          <button onclick="switchScreen(5)" class="text-xs text-cyanPrimary font-bold hover:underline mt-0.5">
+            Cadastre-se como AT ou Pai/Mãe →
+          </button>
+        </div>
+      </div>
+
+      <!-- TELA 2: REGISTRO DE SESSÃO (MÓDULO AT) -->
+      <div id="screen-2" class="screen-content hidden space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <div>
+            <span class="text-[10px] text-cyanPrimary font-bold uppercase tracking-wide">Módulo da AT</span>
+            <h3 class="font-bold text-sm text-textDark">Registro Pós-Sessão</h3>
+          </div>
+          <span class="bg-sky-100 text-cyanPrimary text-[10px] font-bold px-2 py-0.5 rounded-full">Paciente: Lucas (6a)</span>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-[11px] text-amber-900 flex items-start gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-amber-600 mt-0.5"></i>
+          <span><strong>Agilidade:</strong> Transcreva os dados anotados no papel em menos de 2 minutos.</span>
+        </div>
+
+        <div class="space-y-2">
+          <!-- Item ABA 1 -->
+          <div class="light-card p-3 rounded-xl space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-xs text-textDark">1. Contato Visual Mantido (3s)</span>
+              <span class="text-[10px] font-bold text-cyanPrimary bg-sky-50 px-2 py-0.5 rounded">Alvo ABA</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg text-xs">
+              <span class="text-textMuted font-medium">Tentativas / Acertos:</span>
+              <div class="flex items-center gap-2">
+                <button class="w-6 h-6 bg-slate-200 rounded-md font-bold text-textDark hover:bg-slate-300">-</button>
+                <span class="font-black text-cyanPrimary">8 / 10</span>
+                <button class="w-6 h-6 bg-cyanPrimary text-white rounded-md font-bold hover:bg-sky-700">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item ABA 2 -->
+          <div class="light-card p-3 rounded-xl space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-xs text-textDark">2. Imitação de Gestos com Blocos</span>
+              <span class="text-[10px] font-bold text-greenPrimary bg-emerald-50 px-2 py-0.5 rounded">Independente</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg text-xs">
+              <span class="text-textMuted font-medium">Acertos Sem Ajuda:</span>
+              <span class="font-black text-greenPrimary">5 de 5</span>
+            </div>
+          </div>
+
+          <!-- Anexo de Mídia -->
+          <div class="light-card p-3 rounded-xl border-dashed border-2 border-slate-300 text-center">
+            <i class="fa-solid fa-camera text-slate-400 text-lg mb-1"></i>
+            <p class="text-[11px] font-semibold text-textDark">Foto da Atividade / Arranjo da Mesa</p>
+            <p class="text-[9px] text-textMuted">Opcional: anexe a foto da prancha usada na sessão</p>
+            <button class="mt-2 bg-slate-100 hover:bg-slate-200 text-textDark font-bold px-3 py-1 rounded-lg text-[10px] border border-slate-300">
+              <i class="fa-solid fa-upload mr-1"></i> Selecionar Foto
+            </button>
+          </div>
+        </div>
+
+        <button onclick="switchScreen(3)" class="w-full bg-cyanPrimary hover:bg-sky-700 text-white font-extrabold py-2.5 rounded-xl text-xs transition shadow-md shadow-sky-500/20 flex items-center justify-center gap-2">
+          <span>SALVAR & GERAR FEED COM IA</span>
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </button>
+      </div>
+
+      <!-- TELA 3: FEED TRADUZIDO POR IA (MÓDULO PAIS) -->
+      <div id="screen-3" class="screen-content hidden space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <div>
+            <span class="text-[10px] text-purplePrimary font-bold uppercase tracking-wide">Módulo dos Pais</span>
+            <h3 class="font-bold text-sm text-textDark">Evolução do Lucas</h3>
+          </div>
+          <span class="bg-purple-100 text-purplePrimary text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+            <i class="fa-solid fa-robot text-[9px]"></i> Traduzido via IA
+          </span>
+        </div>
+
+        <!-- Card Resumo IA Gemini -->
+        <div class="light-card-purple p-3.5 rounded-2xl space-y-2">
+          <div class="flex items-center gap-2 text-purplePrimary font-bold text-xs">
+            <i class="fa-solid fa-sparkles"></i>
+            <span>Resumo Acessível da Sessão de Hoje</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            Hoje o Lucas teve um ótimo desempenho nas atividades visuais! Ele conseguiu manter o olhar atento durante <strong>80% do tempo</strong> do jogo com brinquedos e completou as rotinas de gestos sem precisar de suporte.
+          </p>
+          <div class="bg-white/80 p-2 rounded-xl text-[11px] text-purple-900 border border-purple-200">
+            <strong>Dica prática para os pais:</strong> Quando for conversar com o Lucas antes do jantar, fique na altura dos olhos dele e comemore quando ele mantiver o contato visual por 3 segundos.
+          </div>
+        </div>
+
+        <!-- Histórico e Dicas -->
+        <div>
+          <h4 class="text-[11px] font-bold text-textMuted uppercase mb-2">Recomendações Diárias</h4>
+          <div class="space-y-2">
+            <div class="light-card p-2.5 rounded-xl flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-greenPrimary flex items-center justify-center font-bold">
+                  <i class="fa-solid fa-tooth text-xs"></i>
+                </div>
+                <div>
+                  <h5 class="font-bold text-xs text-textDark">Escovação Autônoma</h5>
+                  <p class="text-[10px] text-textMuted">Praticar o uso do creme dental</p>
+                </div>
+              </div>
+              <span class="text-[10px] bg-emerald-100 text-greenPrimary font-bold px-2 py-0.5 rounded">Ativo</span>
+            </div>
+
+            <div class="light-card p-2.5 rounded-xl flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-sky-100 text-cyanPrimary flex items-center justify-center font-bold">
+                  <i class="fa-solid fa-box text-xs"></i>
+                </div>
+                <div>
+                  <h5 class="font-bold text-xs text-textDark">Guardar Brinquedos</h5>
+                  <p class="text-[10px] text-textMuted">Organização após o brincar</p>
+                </div>
+              </div>
+              <span class="text-[10px] bg-sky-100 text-cyanPrimary font-bold px-2 py-0.5 rounded">Ativo</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="switchScreen(4)" class="w-full bg-purplePrimary hover:bg-purple-800 text-white font-extrabold py-2.5 rounded-xl text-xs transition shadow-md shadow-purple-500/20 text-center">
+          VER QUADRO DE ROTINAS DA CASA →
+        </button>
+      </div>
+
+      <!-- TELA 4: ROTINAS E VALIDAÇÃO POR FOTO (MÓDULO PAIS) -->
+      <div id="screen-4" class="screen-content hidden space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <div>
+            <span class="text-[10px] text-greenPrimary font-bold uppercase tracking-wide">Engajamento Doméstico</span>
+            <h3 class="font-bold text-sm text-textDark">Rotinas & Evidências</h3>
+          </div>
+          <span class="bg-emerald-100 text-greenPrimary text-[10px] font-bold px-2 py-0.5 rounded-full">Hoje</span>
+        </div>
+
+        <p class="text-xs text-textMuted">Registre a realização das atividades em casa enviando uma foto da criança cumprindo a tarefa.</p>
+
+        <div class="space-y-2.5">
+          <!-- Tarefa 1 com Foto Concluída -->
+          <div class="light-card p-3 rounded-xl border-l-4 border-l-greenPrimary space-y-2">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-greenPrimary text-sm"></i>
+                <div>
+                  <h5 class="font-bold text-xs text-textDark">Escovar os Dentes (Pós-Almoço)</h5>
+                  <p class="text-[10px] text-textMuted">Concluído às 13:15</p>
+                </div>
+              </div>
+              <span class="bg-emerald-100 text-greenPrimary font-bold text-[9px] px-2 py-0.5 rounded">Foto Enviada</span>
+            </div>
+            <div class="bg-slate-100 p-2 rounded-lg flex items-center justify-between text-[11px] text-slate-600">
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-image text-xs text-emerald-600"></i> escovacao_lucas.jpg</span>
+              <span class="text-[10px] text-emerald-700 font-bold">Validado</span>
+            </div>
+          </div>
+
+          <!-- Tarefa 2 Pendente -->
+          <div class="light-card p-3 rounded-xl border-l-4 border-l-amber-400 space-y-2">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <i class="fa-regular fa-clock text-amber-500 text-sm"></i>
+                <div>
+                  <h5 class="font-bold text-xs text-textDark">Guardar Brinquedos na Caixa</h5>
+                  <p class="text-[10px] text-textMuted">Meta da tarde</p>
+                </div>
+              </div>
+              <span class="bg-amber-100 text-amber-800 font-bold text-[9px] px-2 py-0.5 rounded">Pendente</span>
+            </div>
+            <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-camera"></i>
+              <span>Tirar Foto e Enviar Evidência</span>
+            </button>
+          </div>
+
+          <!-- Tarefa 3 Noturna -->
+          <div class="light-card p-3 rounded-xl border-l-4 border-l-slate-300 opacity-60">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <i class="fa-regular fa-moon text-slate-400 text-sm"></i>
+                <div>
+                  <h5 class="font-bold text-xs text-textDark">Preparação para Dormir (20:00h)</h5>
+                  <p class="text-[10px] text-textMuted">Rotina calma sem telas</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="switchScreen(5)" class="w-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-textDark font-bold py-2 rounded-xl text-xs text-center mt-2">
+          IR PARA CADASTRO DE NOVO USUÁRIO →
+        </button>
+      </div>
+
+      <!-- TELA 5: CADASTRO DE USUÁRIO -->
+      <div id="screen-5" class="screen-content hidden space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <div>
+            <span class="text-[10px] text-cyanPrimary font-bold uppercase tracking-wide">Novo Usuário</span>
+            <h3 class="font-bold text-sm text-textDark">Criar Conta no LudiGrow</h3>
+          </div>
+          <span class="text-[10px] bg-sky-100 text-cyanPrimary px-2 py-1 rounded-lg font-bold">Passo 1 de 2</span>
+        </div>
+
+        <div class="light-card p-3.5 rounded-2xl space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-textMuted uppercase tracking-wider mb-1">Tipo de Perfil</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="selectRegisterRole('at')" id="reg-role-at" class="p-2 rounded-xl border-2 border-cyanPrimary bg-sky-50 text-cyanPrimary font-bold text-xs flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>AT / Terapeuta</span>
+              </button>
+              <button type="button" onclick="selectRegisterRole('pais')" id="reg-role-pais" class="p-2 rounded-xl border border-slate-200 bg-slate-50 text-textMuted font-bold text-xs flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-hands-holding-child"></i>
+                <span>Pai / Responsável</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <label class="text-[11px] text-textMuted font-semibold">Nome Completo</label>
+              <input type="text" placeholder="Ex: Dra. Carolina Silva" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-textDark focus:outline-none focus:border-cyanPrimary mt-0.5">
+            </div>
+
+            <div>
+              <label class="text-[11px] text-textMuted font-semibold">E-mail Profissional ou Pessoal</label>
+              <input type="email" placeholder="carolina@email.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-textDark focus:outline-none focus:border-cyanPrimary mt-0.5">
+            </div>
+
+            <div id="field-role-specific">
+              <label class="text-[11px] text-textMuted font-semibold" id="label-role-specific">Registro Profissional / Especialidade</label>
+              <input type="text" placeholder="Ex: Especialista em ABA / CRTP 1234" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-textDark focus:outline-none focus:border-cyanPrimary mt-0.5">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] text-textMuted font-semibold">Senha</label>
+                <input type="password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-textDark focus:outline-none focus:border-cyanPrimary mt-0.5">
+              </div>
+              <div>
+                <label class="text-[11px] text-textMuted font-semibold">Confirmar Senha</label>
+                <input type="password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-textDark focus:outline-none focus:border-cyanPrimary mt-0.5">
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <input type="checkbox" id="terms" class="rounded text-cyanPrimary focus:ring-cyanPrimary">
+            <label for="terms" class="text-[10px] text-textMuted">Concordo com os <a href="#" class="text-cyanPrimary font-bold underline">Termos de Uso e Privacidade</a>.</label>
+          </div>
+
+          <button onclick="switchScreen(1)" class="w-full bg-cyanPrimary hover:bg-sky-700 text-white font-extrabold py-2.5 rounded-xl text-xs transition shadow-md shadow-sky-500/20">
+            FINALIZAR CADASTRO
+          </button>
+        </div>
+
+        <div class="text-center pt-1">
+          <p class="text-[11px] text-textMuted">Já possui uma conta? <a href="#" onclick="switchScreen(1)" class="text-cyanPrimary font-bold underline">Fazer Login</a></p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Barra de Navegação Inferior Mobile -->
+    <div class="w-full bg-slate-50 border-t border-slate-200 rounded-b-[32px] pt-2 pb-1 px-4 flex justify-between items-center text-textMuted text-[10px]">
+      <button onclick="switchScreen(1)" class="flex flex-col items-center gap-0.5 hover:text-cyanPrimary">
+        <i class="fa-solid fa-right-to-bracket text-xs"></i>
+        <span>Login</span>
+      </button>
+      <button onclick="switchScreen(2)" class="flex flex-col items-center gap-0.5 hover:text-cyanPrimary">
+        <i class="fa-solid fa-clipboard-check text-xs"></i>
+        <span>Reg. AT</span>
+      </button>
+      <button onclick="switchScreen(3)" class="flex flex-col items-center gap-0.5 hover:text-purplePrimary">
+        <i class="fa-solid fa-brain text-xs"></i>
+        <span>IA Pais</span>
+      </button>
+      <button onclick="switchScreen(4)" class="flex flex-col items-center gap-0.5 hover:text-greenPrimary">
+        <i class="fa-solid fa-camera text-xs"></i>
+        <span>Rotinas</span>
+      </button>
+      <button onclick="switchScreen(5)" class="flex flex-col items-center gap-0.5 hover:text-cyanPrimary">
+        <i class="fa-solid fa-user-plus text-xs"></i>
+        <span>Cadastro</span>
+      </button>
+    </div>
+
+  </main>
+
+  <footer class="mt-6 text-center text-xs text-textMuted">
+    <p>LudiGrow • Protótipos Light Mode | TCC & APS (Engenharia de Software)</p>
+  </footer>
+
+  <script>
+    function switchScreen(screenNum) {
+      document.querySelectorAll('.screen-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('screen-' + screenNum).classList.remove('hidden');
+
+      document.querySelectorAll('.screen-btn').forEach(btn => {
+        btn.classList.remove('bg-cyanPrimary', 'text-white', 'shadow-sm');
+        btn.classList.add('text-textMuted');
+      });
+
+      const activeBtn = document.getElementById('btn-screen-' + screenNum);
+      if(activeBtn) {
+        activeBtn.classList.add('bg-cyanPrimary', 'text-white', 'shadow-sm');
+        activeBtn.classList.remove('text-textMuted');
+      }
+    }
+
+    function selectRole(role) {
+      const btnAt = document.getElementById('role-at');
+      const btnPais = document.getElementById('role-pais');
+
+      if (role === 'at') {
+        btnAt.className = "p-2.5 rounded-xl border-2 border-cyanPrimary bg-sky-50 text-cyanPrimary font-bold text-xs flex flex-col items-center gap-1";
+        btnPais.className = "p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-textMuted font-bold text-xs flex flex-col items-center gap-1";
+      } else {
+        btnPais.className = "p-2.5 rounded-xl border-2 border-purplePrimary bg-purple-50 text-purplePrimary font-bold text-xs flex flex-col items-center gap-1";
+        btnAt.className = "p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-textMuted font-bold text-xs flex flex-col items-center gap-1";
+      }
+    }
+
+    function selectRegisterRole(role) {
+      const btnAt = document.getElementById('reg-role-at');
+      const btnPais = document.getElementById('reg-role-pais');
+      const labelSpecific = document.getElementById('label-role-specific');
+
+      if (role === 'at') {
+        btnAt.className = "p-2 rounded-xl border-2 border-cyanPrimary bg-sky-50 text-cyanPrimary font-bold text-xs flex items-center justify-center gap-1.5";
+        btnPais.className = "p-2 rounded-xl border border-slate-200 bg-slate-50 text-textMuted font-bold text-xs flex items-center justify-center gap-1.5";
+        if (labelSpecific) labelSpecific.innerText = "Registro Profissional / Especialidade";
+      } else {
+        btnPais.className = "p-2 rounded-xl border-2 border-purplePrimary bg-purple-50 text-purplePrimary font-bold text-xs flex items-center justify-center gap-1.5";
+        btnAt.className = "p-2 rounded-xl border border-slate-200 bg-slate-50 text-textMuted font-bold text-xs flex items-center justify-center gap-1.5";
+        if (labelSpecific) labelSpecific.innerText = "Nome do(a) Filho(a) Acompanhado(a)";
+      }
+    }
+  </script>
+</body>
+</html>
