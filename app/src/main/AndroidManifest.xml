@@ -5,12 +5,16 @@
         allowBackup=false reforca a conformidade LGPD ao impedir backup automatico
         nao criptografado em nuvem de dados clinicos infantis armazenados localmente.
     -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".LudiGrowApplication"
         android:allowBackup="false"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.LudiGrow">
+        android:theme="@style/Theme.LudiGrow"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name=".MainActivity"

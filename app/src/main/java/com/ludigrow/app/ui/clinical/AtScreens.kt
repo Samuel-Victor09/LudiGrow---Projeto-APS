@@ -147,7 +147,7 @@ fun AtHomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(crianca.nome, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = LudiColors.TextDark)
-                                Text("${crianca.dataNascimento} •${crianca.nivelSuporte}", style = MaterialTheme.typography.bodySmall, color = LudiColors.TextMuted)
+                                Text("${crianca.dataNascimento} • ${crianca.nivelSuporte}", style = MaterialTheme.typography.bodySmall, color = LudiColors.TextMuted)
                                 Text("Pai/Resp.: ${crianca.responsavelEmail}", style = MaterialTheme.typography.labelSmall, color = LudiColors.CyanPrimary)
                             }
                             IconButton(onClick = { editingCrianca = crianca; showDialog = true }) {
@@ -316,7 +316,7 @@ fun CriancaDetailScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(alvo.titulo, fontWeight = FontWeight.Bold, color = LudiColors.TextDark)
-                                            Text("${alvo.categoria} •${alvo.status}", style = MaterialTheme.typography.bodySmall, color = LudiColors.CyanPrimary)
+                                            Text("${alvo.categoria} • ${alvo.status}", style = MaterialTheme.typography.bodySmall, color = LudiColors.CyanPrimary)
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
                                                 "Parâmetros: ${alvo.getParametrosList().joinToString(" | ")}",
@@ -450,7 +450,7 @@ fun SessaoHistoryCard(
 
             detalhada.atividades.forEach { atv ->
                 val mapa = atv.atividade.getContagensMap()
-                val resumoParams = mapa.entries.joinToString(" • ") { "${it.key}:${it.value}" }
+                val resumoParams = mapa.entries.joinToString(" • ") { "${it.key}: ${it.value}" }
                 Surface(
                     color = Color(0xFFF8FAFC),
                     shape = RoundedCornerShape(10.dp),
@@ -458,7 +458,7 @@ fun SessaoHistoryCard(
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text(
-                            "${atv.tituloAlvo} (Total:${atv.atividade.tentativas} tentativas)",
+                            "${atv.tituloAlvo} (Total: ${atv.atividade.tentativas} tentativas)",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
                             color = LudiColors.TextDark
@@ -576,6 +576,7 @@ fun RegistroSessaoScreen(
 ) {
     val context = LocalContext.current
     val alvos by viewModel.alvos.collectAsState()
+    val isGeneratingAi by viewModel.isGeneratingAi.collectAsState()
 
     val contagensPorAlvo = remember(alvos) {
         mutableStateMapOf<Long, MutableMap<String, Int>>().apply {
@@ -610,7 +611,7 @@ fun RegistroSessaoScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, enabled = !isGeneratingAi) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
                     }
                 }
@@ -666,7 +667,7 @@ fun RegistroSessaoScreen(
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("${index + 1}.${alvo.titulo}", fontWeight = FontWeight.Bold, color = LudiColors.TextDark, modifier = Modifier.weight(1f))
+                                Text("${index + 1}. ${alvo.titulo}", fontWeight = FontWeight.Bold, color = LudiColors.TextDark, modifier = Modifier.weight(1f))
                                 Surface(color = LudiColors.CyanLightBg, shape = RoundedCornerShape(8.dp)) {
                                     Text(
                                         "Total: $totalTentativas",
@@ -690,6 +691,7 @@ fun RegistroSessaoScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             FilledTonalIconButton(
                                                 onClick = { if (count > 0) paramsMap?.put(param, count - 1) },
+                                                enabled = !isGeneratingAi,
                                                 modifier = Modifier.size(30.dp)
                                             ) {
                                                 Icon(Icons.Default.Remove, contentDescription = "Diminuir", modifier = Modifier.size(16.dp))
@@ -702,6 +704,7 @@ fun RegistroSessaoScreen(
                                             )
                                             FilledIconButton(
                                                 onClick = { paramsMap?.put(param, count + 1) },
+                                                enabled = !isGeneratingAi,
                                                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = LudiColors.CyanPrimary),
                                                 modifier = Modifier.size(30.dp)
                                             ) {
@@ -719,6 +722,7 @@ fun RegistroSessaoScreen(
             OutlinedTextField(
                 value = observacoes,
                 onValueChange = { observacoes = it },
+                enabled = !isGeneratingAi,
                 label = { Text("Observações gerais da sessão") },
                 minLines = 2,
                 shape = RoundedCornerShape(14.dp),
@@ -729,8 +733,9 @@ fun RegistroSessaoScreen(
             OutlinedTextField(
                 value = dicaPratica,
                 onValueChange = { dicaPratica = it },
+                enabled = !isGeneratingAi,
                 label = { Text("Dica prática para os pais em casa (opcional)") },
-                placeholder = { Text("Ex: Praticar contato visual por 3s antes do jantar") },
+                placeholder = { Text("Deixe em branco para a IA gerar automaticamente") },
                 minLines = 2,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = LudiColors.CardLight, unfocusedContainerColor = LudiColors.CardLight),
@@ -759,7 +764,10 @@ fun RegistroSessaoScreen(
                         Icon(Icons.Default.PhotoCamera, contentDescription = null, tint = LudiColors.TextMuted, modifier = Modifier.size(28.dp))
                         Text("Foto da Atividade / Arranjo da Mesa", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = LudiColors.TextDark)
                     }
-                    OutlinedButton(onClick = { photoPicker.launch("image/*") }) {
+                    OutlinedButton(
+                        onClick = { photoPicker.launch("image/*") },
+                        enabled = !isGeneratingAi
+                    ) {
                         Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(if (previewBitmap == null) "Selecionar Foto" else "Trocar Foto")
@@ -768,6 +776,7 @@ fun RegistroSessaoScreen(
             }
 
             Button(
+                enabled = !isGeneratingAi,
                 onClick = {
                     val listaAtividades = alvos.mapNotNull { alvo ->
                         val mapa = contagensPorAlvo[alvo.id]?.toMap() ?: emptyMap()
@@ -791,15 +800,25 @@ fun RegistroSessaoScreen(
                         observacoesGerais = observacoes,
                         dicaPraticaPais = dicaPratica,
                         fotoUri = fotoPath,
-                        atividades = listaAtividades
+                        atividades = listaAtividades,
+                        onComplete = onSaved
                     )
-                    onSaved()
                 },
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = LudiColors.CyanPrimary),
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {
-                Text("SALVAR SESSÃO", fontWeight = FontWeight.ExtraBold)
+                if (isGeneratingAi) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text("GERANDO RESUMO COM IA...", fontWeight = FontWeight.ExtraBold)
+                } else {
+                    Text("SALVAR SESSÃO", fontWeight = FontWeight.ExtraBold)
+                }
             }
         }
     }

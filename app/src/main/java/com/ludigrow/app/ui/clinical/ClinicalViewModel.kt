@@ -3,6 +3,7 @@ package com.ludigrow.app.ui.clinical
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.ludigrow.app.data.ai.OllamaAiSummarizer
 import com.ludigrow.app.data.local.entity.*
 import com.ludigrow.app.data.repository.AlvoEvolucao
 import com.ludigrow.app.data.repository.ClinicalRepository
@@ -15,11 +16,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class ClinicalViewModel(private val repository: ClinicalRepository) : ViewModel() {
+class ClinicalViewModel(
+    private val repository: ClinicalRepository,
+    private val aiSummarizer: OllamaAiSummarizer = OllamaAiSummarizer()
+) : ViewModel() {
 
     private val _criancas = MutableStateFlow<List<CriancaEntity>>(emptyList())
     val criancas: StateFlow<List<CriancaEntity>> = _criancas.asStateFlow()
@@ -41,6 +46,9 @@ class ClinicalViewModel(private val repository: ClinicalRepository) : ViewModel(
 
     private val _mapaSensorial = MutableStateFlow<List<MapaSensorialEntity>>(emptyList())
     val mapaSensorial: StateFlow<List<MapaSensorialEntity>> = _mapaSensorial.asStateFlow()
+
+    private val _isGeneratingAi = MutableStateFlow(false)
+    val isGeneratingAi: StateFlow<Boolean> = _isGeneratingAi.asStateFlow()
 
     private val _feedbackMessage = MutableStateFlow<String?>(null)
     val feedbackMessage: StateFlow<String?> = _feedbackMessage.asStateFlow()
@@ -192,33 +200,68 @@ class ClinicalViewModel(private val repository: ClinicalRepository) : ViewModel(
         }
     }
 
-    // --- CRUD 3: SESSÕES ABA ---
+    // --- CRUD 3: SESSÕES ABA + RESUMO IA LOCAL (OLLAMA) ---
     fun saveSessao(
         criancaId: Long,
         atId: Long,
         observacoesGerais: String,
         dicaPraticaPais: String,
         fotoUri: String?,
-        atividades: List<AtividadeSessaoEntity>
+        atividades: List<AtividadeSessaoEntity>,
+        onComplete: () -> Unit = {}
     ) {
         val now = Date()
         val dataApenas = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
         val dataHora = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(now)
 
+        val nomeCrianca = _selectedCrianca.value?.nome ?: "a criança"
+        val alvosMap = _alvos.value.associateBy { it.id }
+
+        val atividadesTexto = atividades.map { atv ->
+            val titulo = alvosMap[atv.alvoId]?.titulo ?: "Atividade"
+            val params = atv.getContagensMap().entries.joinToString(", ") { "${it.key}:${it.value}" }
+            "$titulo ($params, Total:${atv.tentativas})"
+        }
+
+        val totalTentativas = atividades.sumOf { it.tentativas }
+        val totalAcertos = atividades.sumOf { it.acertos }
+        val taxaGeral = if (totalTentativas > 0) ((totalAcertos * 100.0) / totalTentativas).toInt() else 0
+
         viewModelScope.launch(Dispatchers.IO) {
-            repository.saveSessaoCompleta(
-                sessao = SessaoAbaEntity(
-                    criancaId = criancaId,
-                    atId = atId,
-                    dataApenas = dataApenas,
-                    dataHora = dataHora,
-                    observacoesGerais = observacoesGerais.trim(),
-                    dicaPraticaPais = dicaPraticaPais.trim(),
-                    fotoUri = fotoUri
-                ),
-                atividades = atividades
-            )
-            _feedbackMessage.value = "Sessão registrada com sucesso!"
+            _isGeneratingAi.value = true
+            try {
+                val aiResult = aiSummarizer.gerarResumoSessao(
+                    nomeCrianca = nomeCrianca,
+                    atividadesResumo = atividadesTexto,
+                    taxaAcertoGeral = taxaGeral,
+                    observacoes = observacoesGerais.trim()
+                )
+
+                val dicaFinal = dicaPraticaPais.trim().ifBlank { aiResult.dicaPratica }
+
+                repository.saveSessaoCompleta(
+                    sessao = SessaoAbaEntity(
+                        criancaId = criancaId,
+                        atId = atId,
+                        dataApenas = dataApenas,
+                        dataHora = dataHora,
+                        observacoesGerais = observacoesGerais.trim(),
+                        fotoUri = fotoUri,
+                        resumoEmpaticoIa = aiResult.resumoEmpatico,
+                        dicaPraticaPais = dicaFinal
+                    ),
+                    atividades = atividades
+                )
+
+                _feedbackMessage.value = if (aiResult.origemIaLocal) {
+                    "Sessão salva com resumo gerado pela IA (Ollama)!"
+                } else {
+                    "Sessão salva (resumo gerado no modo offline)!"
+                }
+            } finally {
+                _isGeneratingAi.value = false
+                withContext(Dispatchers.Main) { onComplete() }
+            }
         }
     }
 
